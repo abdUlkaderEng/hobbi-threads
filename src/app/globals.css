@@ -1,26 +1,205 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Sticky header height — the hero subtracts it to fill exactly one screen */
+  --header-height: 4.75rem;
+
+  /* Brand palette */
+  --background: #fbf9f5; /* main background */
+  --foreground: #2c3236; /* text & headers */
+  --brand: #c86d51; /* main / primary */
+  --secondary: #8a9a86; /* secondary */
+  --cta: #e09f3e; /* call to action */
+
+  /* Darkened brand, used wherever text must sit on the colour (AA contrast) */
+  --brand-deep: #a8543b;
+
+  /* Derived neutrals (warm, tuned to the palette) */
+  --surface: #f4efe5;
+  --card: #ffffff;
+  --border: #e9e1d3;
+  --muted: #6c7075;
+  --brand-soft: #f5e6df;
+  --secondary-soft: #e9ede6;
+  --cta-soft: #f8ebd3;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-secondary: var(--secondary);
+  --color-cta: var(--cta);
+
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-brand-soft: var(--brand-soft);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-cta-soft: var(--cta-soft);
+
+  --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cairo), var(--font-plex-arabic), ui-sans-serif,
+    sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Anchor targets clear the sticky header. */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--brand) 26%, transparent);
+}
+
+/* Warm brand gradient for headline accents */
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--brand), var(--cta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle grid backdrop used behind the hero */
+.bg-grid {
+  background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 60% at 50% 0%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 35%, transparent 100%);
+}
+
+/* Ambient blurred glow blobs */
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Entrance + idle animations */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Flyouts / dropdowns: direction-neutral so it reads well in RTL and LTR */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-menu-in {
+  animation: menu-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hero threads drawing themselves in */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 2600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.thread-draw {
+  stroke-dasharray: 2600;
+  animation: draw 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-rise,
+  .animate-float,
+  .animate-pop,
+  .animate-menu-in,
+  .thread-draw {
+    animation: none;
+  }
+  .thread-draw {
+    stroke-dasharray: none;
+  }
+}
+
+/* Thin, tasteful scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent)
+    transparent;
 }
