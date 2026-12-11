@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { categories } from "@/data/categories";
+import type { Category } from "@/content/schema";
 import {
   categoryIcons,
   ChevronDownIcon,
   ChevronForwardIcon,
 } from "@/components/icons";
+import { PhotoLightbox } from "@/components/PhotoLightbox";
 
 /** Hover has to feel deliberate, otherwise sweeping the grid flaps the cards open. */
 const HOVER_INTENT_MS = 120;
@@ -16,7 +17,7 @@ const HOVER_INTENT_MS = 120;
 const triggerClass =
   "group/row flex h-full w-full items-start gap-3.5 rounded-2xl p-3 text-start transition-colors duration-200 focus-visible:outline-none focus-visible:inset-ring-2 focus-visible:inset-ring-brand/60";
 
-export function CategoryMenu() {
+export function CategoryMenu({ categories }: { categories: Category[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -62,7 +63,10 @@ export function CategoryMenu() {
                 );
               }
             }}
-            className={`relative h-32 rounded-3xl border bg-linear-to-b p-1.5 shadow-[0_26px_60px_-42px] shadow-foreground/60 backdrop-blur-xl transition-colors duration-300 ${
+            /* h-40, not h-32: the card had no spare vertical room, and the
+               photo link needs a strip of its own rather than sitting on top
+               of the tagline. */
+            className={`relative h-40 rounded-3xl border bg-linear-to-b p-1.5 shadow-[0_26px_60px_-42px] shadow-foreground/60 backdrop-blur-xl transition-colors duration-300 ${
               isOpen
                 ? "z-30 border-brand/30 from-card/75 to-card/45"
                 : "border-white/70 from-card/55 to-card/25 hover:border-white/90 hover:from-card/70 hover:to-card/40"
@@ -114,6 +118,17 @@ export function CategoryMenu() {
                 />
                 <ChevronForwardIcon className="mt-2 h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-hover/row:-translate-x-1 group-hover/row:text-brand motion-reduce:transform-none" />
               </Link>
+            )}
+
+            {/* A sibling of the trigger, never a child of it: the card is
+                already a button or a link, and interactive elements do not
+                nest. Optional, so most cards have nothing here at all. */}
+            {category.image && (
+              <PhotoLightbox
+                image={category.image}
+                label={category.title}
+                className="absolute bottom-3 z-10 inset-s-4.5"
+              />
             )}
 
             {/* Floats over the neighbouring cards so nothing below ever shifts. */}

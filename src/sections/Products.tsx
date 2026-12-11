@@ -2,53 +2,62 @@ import { CategoryMenu } from "@/components/CategoryMenu";
 import { JsonLd } from "@/components/JsonLd";
 import { SparkIcon } from "@/components/icons";
 import { Container } from "@/components/ui/Container";
-import { categories, productCount } from "@/data/categories";
+import { countProducts } from "@/content/derive";
+import type { Content } from "@/content/schema";
 import { sections, site, siteUrl } from "@/data/site";
 
 /** The catalogue itself: every category, and every type nested under it. */
-const productsJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "@id": `${siteUrl}/#${sections.products.id}`,
-  name: sections.products.name,
-  description: sections.products.description,
-  inLanguage: site.language,
-  numberOfItems: categories.length,
-  itemListElement: categories.map((category, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    item: category.children
-      ? {
-          "@type": "ProductGroup",
-          name: category.title,
-          description: category.tagline,
-          url: `${siteUrl}/${category.href}`,
-          brand: { "@type": "Brand", name: site.name },
-          hasVariant: category.children.map((child) => ({
-            "@type": "Product",
-            name: `${category.title} — ${child.title}`,
-            url: `${siteUrl}/${child.href}`,
+function buildProductsJsonLd({ categories }: Content) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${siteUrl}/#${sections.products.id}`,
+    name: sections.products.name,
+    description: sections.products.description,
+    inLanguage: site.language,
+    numberOfItems: categories.length,
+    itemListElement: categories.map((category, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: category.children
+        ? {
+            "@type": "ProductGroup",
+            name: category.title,
+            description: category.tagline,
+            url: `${siteUrl}/${category.href}`,
+            /** Dropped from the JSON when absent, which is the wanted shape. */
+            image: category.image?.url,
             brand: { "@type": "Brand", name: site.name },
-          })),
-        }
-      : {
-          "@type": "Product",
-          name: category.title,
-          description: category.tagline,
-          url: `${siteUrl}/${category.href}`,
-          brand: { "@type": "Brand", name: site.name },
-        },
-  })),
-};
+            hasVariant: category.children.map((child) => ({
+              "@type": "Product",
+              name: `${category.title} — ${child.title}`,
+              url: `${siteUrl}/${child.href}`,
+              brand: { "@type": "Brand", name: site.name },
+            })),
+          }
+        : {
+            "@type": "Product",
+            name: category.title,
+            description: category.tagline,
+            url: `${siteUrl}/${category.href}`,
+            /** Dropped from the JSON when absent, which is the wanted shape. */
+            image: category.image?.url,
+            brand: { "@type": "Brand", name: site.name },
+          },
+    })),
+  };
+}
 
-export function Products() {
+export function Products({ content }: { content: Content }) {
+  const { categories } = content;
+
   return (
     <section
       id="products"
       aria-labelledby="products-title"
       className="relative isolate py-16 sm:py-28"
     >
-      <JsonLd data={productsJsonLd} />
+      <JsonLd data={buildProductsJsonLd(content)} />
 
       {/* Ambient colour so the glass cards have something to refract.
           Clipping lives here, not on the section, so open cards can overflow. */}
@@ -66,7 +75,7 @@ export function Products() {
           <header className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-secondary/25 bg-secondary-soft/70 px-4 py-1.5 text-[13px] font-semibold text-foreground/80">
               <SparkIcon className="h-4 w-4 text-secondary" />
-              {categories.length} أقسام · {productCount} نوعاً
+              {categories.length} أقسام · {countProducts(categories)} نوعاً
             </span>
 
             <h2
@@ -82,7 +91,7 @@ export function Products() {
           </header>
 
           <div className="mt-10">
-            <CategoryMenu />
+            <CategoryMenu categories={categories} />
           </div>
         </div>
       </Container>

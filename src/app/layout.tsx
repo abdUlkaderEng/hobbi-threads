@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
-import { site, siteKeywords, siteUrl } from "@/data/site";
+import { getContent } from "@/content/store";
+import { buildSiteKeywords, site, siteUrl } from "@/data/site";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -16,14 +17,14 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+/** Everything in the page metadata that does not depend on editable content. */
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: site.title,
     template: `%s | ${site.name}`,
   },
   description: site.description,
-  keywords: siteKeywords,
   applicationName: site.name,
   authors: [{ name: site.name }],
   creator: site.name,
@@ -60,6 +61,13 @@ export const metadata: Metadata = {
     telephone: true,
   },
 };
+
+/** Keywords track the catalogue, so metadata is resolved per request. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { categories } = await getContent();
+
+  return { ...baseMetadata, keywords: buildSiteKeywords(categories) };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

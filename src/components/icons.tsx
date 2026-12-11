@@ -1,4 +1,4 @@
-import type { CategoryIcon } from "@/data/categories";
+import type { CategoryIcon } from "@/content/schema";
 
 type IconProps = {
   className?: string;
@@ -105,6 +105,20 @@ export const categoryIcons: Record<
   shirt: ShirtIcon,
 };
 
+/**
+ * What each glyph depicts, for the icon picker and for screen readers.
+ *
+ * Kept beside the glyphs so adding a seventh icon cannot leave it nameless.
+ */
+export const categoryIconLabels: Record<CategoryIcon, string> = {
+  carpet: "موكيت",
+  needle: "إبرة",
+  sack: "شوال",
+  coil: "ملف محرك",
+  elastic: "مطاط",
+  shirt: "ألبسة",
+};
+
 /* ----------------------------------- ui ----------------------------------- */
 
 export function ChevronDownIcon({ className }: IconProps) {
@@ -153,6 +167,16 @@ export function CheckIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
       <path d="m5 12.5 4.5 4.5L19 7" />
+    </Svg>
+  );
+}
+
+export function ImageIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M4.5 17.5l4.2-4.2a1.6 1.6 0 0 1 2.2 0l5 5" />
     </Svg>
   );
 }

@@ -1,4 +1,5 @@
-import { categories, productCount } from "./categories";
+import { countProducts } from "@/content/derive";
+import type { Category } from "@/content/schema";
 
 /**
  * Resolved from the environment so no placeholder domain ever ships.
@@ -23,27 +24,28 @@ export const site = {
 } as const;
 
 /** Search terms that mirror what the catalogue actually contains. */
-export const siteKeywords = [
-  site.name,
-  "خيوط",
-  "خيوط صناعية",
-  "خيوط بالجملة",
-  "توريد خيوط",
-  "خيوط خياطة",
-  "خيوط تنجيد",
-  ...categories.flatMap((category) => [
-    category.title,
-    ...(category.children?.map((child) => `${category.title} ${child.title}`) ??
-      []),
-  ]),
-];
+export function buildSiteKeywords(categories: Category[]): string[] {
+  return [
+    site.name,
+    "خيوط",
+    "خيوط صناعية",
+    "خيوط بالجملة",
+    "توريد خيوط",
+    "خيوط خياطة",
+    "خيوط تنجيد",
+    ...categories.flatMap((category) => [
+      category.title,
+      ...(category.children?.map((child) => `${category.title} ${child.title}`) ??
+        []),
+    ]),
+  ];
+}
 
 /** Per-section copy used for headings, aria labels and structured data. */
 export const sections = {
   hero: {
     id: "home",
     name: "الواجهة الرئيسية",
-    description: `${site.name} — ${site.tagline}. ${categories.length} أقسام رئيسية و${productCount} نوعاً من الخيوط الصناعية.`,
   },
   products: {
     id: "products",
@@ -52,3 +54,8 @@ export const sections = {
       "تصفّح أقسام الخيوط لدى حبي للخيوط واعرض الأنواع المتوفرة تحت كل قسم.",
   },
 } as const;
+
+/** The hero's structured-data description quotes live catalogue counts. */
+export function heroSectionDescription(categories: Category[]): string {
+  return `${site.name} — ${site.tagline}. ${categories.length} أقسام رئيسية و${countProducts(categories)} نوعاً من الخيوط الصناعية.`;
+}

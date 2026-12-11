@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, PointerEvent } from "react";
-import { categories } from "@/data/categories";
-import { navLinks } from "@/data/navigation";
+import type { Category, NavLink } from "@/content/schema";
 import { categoryIcons, ChevronDownIcon } from "@/components/icons";
 
 const linkClass =
   "relative inline-flex h-10 items-center rounded-full px-4 text-[15px] font-medium text-foreground/75 transition-colors duration-200 hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60";
 
-export function HeaderNav() {
+type HeaderNavProps = {
+  links: NavLink[];
+  categories: Category[];
+};
+
+export function HeaderNav({ links, categories }: HeaderNavProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -38,7 +42,7 @@ export function HeaderNav() {
       onBlur={handleBlur}
     >
       <ul className="flex items-center gap-1">
-        {navLinks.map((link) =>
+        {links.map((link) =>
           link.hasMegaMenu ? (
             <li key={link.id}>
               <button

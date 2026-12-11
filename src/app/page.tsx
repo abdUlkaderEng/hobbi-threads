@@ -1,14 +1,17 @@
+import { getContent } from "@/content/store";
 import { Header } from "@/sections/Header";
 import { Hero } from "@/sections/Hero";
 import { Products } from "@/sections/Products";
 
-export default function Home() {
+export default async function Home() {
+  const content = await getContent();
+
   return (
     <>
-      <Header />
+      <Header content={content} />
       <main className="flex-1">
-        <Hero />
-        <Products />
+        <Hero content={content} />
+        <Products content={content} />
       </main>
     </>
   );

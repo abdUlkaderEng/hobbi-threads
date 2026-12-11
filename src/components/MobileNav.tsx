@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { categories } from "@/data/categories";
-import { navLinks } from "@/data/navigation";
+import type { Category, CtaLink, NavLink } from "@/content/schema";
 import {
   categoryIcons,
   ChevronDownIcon,
@@ -12,10 +11,19 @@ import {
   PhoneIcon,
 } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
+import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 
-export function MobileNav() {
+type MobileNavProps = {
+  links: NavLink[];
+  categories: Category[];
+  contactCta: CtaLink;
+};
+
+export function MobileNav({ links, categories, contactCta }: MobileNavProps) {
   const [open, setOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
+
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -25,12 +33,8 @@ export function MobileNav() {
     }
 
     document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
 
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
   return (
@@ -63,7 +67,7 @@ export function MobileNav() {
           >
             <nav aria-label="التنقل الرئيسي">
               <ul className="flex flex-col gap-1">
-                {navLinks
+                {links
                   .filter((link) => !link.hasMegaMenu)
                   .map((link) => (
                     <li key={link.id}>
@@ -161,13 +165,13 @@ export function MobileNav() {
             </ul>
 
             <ButtonLink
-              href="#contact"
+              href={contactCta.href}
               size="lg"
               onClick={() => setOpen(false)}
               className="mt-6 w-full"
             >
               <PhoneIcon className="h-4 w-4" />
-              تواصل معنا
+              {contactCta.label}
             </ButtonLink>
           </div>
         </>
