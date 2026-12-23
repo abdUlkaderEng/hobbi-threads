@@ -7,7 +7,7 @@ import { ArrayEditor } from "./ArrayEditor";
 import { EditorForm } from "./EditorForm";
 import { FieldSet, HiddenField, TextField } from "./fields";
 import { IconPicker } from "./IconPicker";
-import { ImageField } from "./ImageField";
+import { ImagesField } from "./ImagesField";
 import { LINK_HINT } from "./hints";
 
 /**
@@ -76,11 +76,13 @@ export function CategoriesEditor({
 
               <IconPicker name={`${path}.icon`} defaultValue={category.icon} />
 
-              {/* Optional throughout: no photo submits no fields, so `image`
+              {/* Optional throughout: no photos submit no fields, so `images`
                   stays absent and the icon above remains what renders. */}
-              <ImageField
-                name={`${path}.image`}
-                value={category.image}
+              <ImagesField
+                name={`${path}.images`}
+                label="صور القسم"
+                hint="اختيارية. بدون صور يظهر القسم بالأيقونة المختارة أعلاه."
+                value={category.images}
                 canUpload={canUploadImages}
               />
 
@@ -122,6 +124,14 @@ export function CategoriesEditor({
                         hint={LINK_HINT}
                         dir="ltr"
                         defaultValue={child.href}
+                      />
+
+                      <ImagesField
+                        name={`${childPath}.images`}
+                        label="صور النوع"
+                        hint="اختيارية. تظهر كزر صورة بجانب النوع في القائمة."
+                        value={child.images}
+                        canUpload={canUploadImages}
                       />
                     </>
                   )}

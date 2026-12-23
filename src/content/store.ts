@@ -51,10 +51,44 @@ type StoredDocument = {
 /** Malformed JSON and a schema mismatch are one failure to a caller: unusable. */
 function decodeDocument(raw: string): unknown {
   try {
-    return JSON.parse(raw);
+    return upgradeLegacyImages(JSON.parse(raw));
   } catch {
     return null;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Documents saved before photos became lists spell one photo as `image`.
+ *
+ * Folded into `images` here, where stored bytes are decoded, so the schema
+ * keeps describing only today's shape while every stored version — the live
+ * document and the history behind the restore screen — still parses whole.
+ * The next save then persists the new spelling, and this shim reads nothing.
+ */
+function upgradeLegacyImages(document: unknown): unknown {
+  if (!isRecord(document) || !Array.isArray(document.categories)) {
+    return document;
+  }
+
+  const upgrade = (record: unknown): unknown => {
+    if (!isRecord(record)) return record;
+
+    const { image, ...rest } = record;
+    const upgraded =
+      rest.images === undefined && image !== undefined
+        ? { ...rest, images: [image] }
+        : rest;
+
+    return Array.isArray(upgraded.children)
+      ? { ...upgraded, children: upgraded.children.map(upgrade) }
+      : upgraded;
+  };
+
+  return { ...document, categories: document.categories.map(upgrade) };
 }
 
 /**

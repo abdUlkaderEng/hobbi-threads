@@ -54,15 +54,33 @@ export const ctaLinkSchema = z.object({
  */
 export const contentImageSchema = z.object({
   url: z.url(),
-  /** Required, not optional: a decorative product photo still needs a name. */
-  alt: z.string().min(1).max(120),
+  /**
+   * May be empty — `alt=""` is the HTML spelling of "decorative", so a photo
+   * saved without a description is skipped by screen readers and the lightbox
+   * shows no caption. When written, it is read in place of the photo.
+   */
+  alt: z.string().max(120),
 });
+
+/** As many photos as the lightbox comfortably pages through on a card. */
+export const MAX_ITEM_IMAGES = 3;
+
+/**
+ * The photos of one category or type, in the order the lightbox shows them.
+ *
+ * Absent, never empty — the same convention as `children`: the site reads the
+ * presence of `images` as "there is a photo link to render".
+ */
+export const contentImagesSchema = z
+  .array(contentImageSchema)
+  .min(1)
+  .max(MAX_ITEM_IMAGES);
 
 export const categoryChildSchema = z.object({
   id: idSchema,
   title: z.string().min(1).max(60),
   href: linkSchema,
-  image: contentImageSchema.optional(),
+  images: contentImagesSchema.optional(),
 });
 
 export const categorySchema = z.object({
@@ -72,7 +90,7 @@ export const categorySchema = z.object({
   tagline: z.string().min(1).max(160),
   href: linkSchema,
   icon: categoryIconSchema,
-  image: contentImageSchema.optional(),
+  images: contentImagesSchema.optional(),
   /**
    * Absent, never empty. `CategoryMenu` reads the presence of children as
    * "this card expands", so `[]` would render a toggle that opens onto nothing.

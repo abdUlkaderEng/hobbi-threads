@@ -123,9 +123,9 @@ export function CategoryMenu({ categories }: { categories: Category[] }) {
             {/* A sibling of the trigger, never a child of it: the card is
                 already a button or a link, and interactive elements do not
                 nest. Optional, so most cards have nothing here at all. */}
-            {category.image && (
+            {category.images && (
               <PhotoLightbox
-                image={category.image}
+                images={category.images}
                 label={category.title}
                 className="absolute bottom-3 z-10 inset-s-4.5"
               />
@@ -143,7 +143,9 @@ export function CategoryMenu({ categories }: { categories: Category[] }) {
                   </p>
                   <ul className="flex flex-wrap gap-2">
                     {children.map((child) => (
-                      <li key={child.id}>
+                      /* The chip is already a link, so its photos open from a
+                         sibling button — the same no-nesting rule as the card. */
+                      <li key={child.id} className="flex items-center gap-1.5">
                         <Link
                           href={child.href}
                           className="group/chip inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card/70 px-3 text-[13px] font-semibold text-foreground/85 transition-colors duration-200 hover:border-brand/45 hover:bg-brand-soft/80 hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
@@ -154,6 +156,14 @@ export function CategoryMenu({ categories }: { categories: Category[] }) {
                           />
                           {child.title}
                         </Link>
+
+                        {child.images && (
+                          <PhotoLightbox
+                            images={child.images}
+                            label={child.title}
+                            compact
+                          />
+                        )}
                       </li>
                     ))}
                   </ul>

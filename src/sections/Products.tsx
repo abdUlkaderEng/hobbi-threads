@@ -26,12 +26,13 @@ function buildProductsJsonLd({ categories }: Content) {
             description: category.tagline,
             url: `${siteUrl}/${category.href}`,
             /** Dropped from the JSON when absent, which is the wanted shape. */
-            image: category.image?.url,
+            image: category.images?.map((image) => image.url),
             brand: { "@type": "Brand", name: site.name },
             hasVariant: category.children.map((child) => ({
               "@type": "Product",
               name: `${category.title} — ${child.title}`,
               url: `${siteUrl}/${child.href}`,
+              image: child.images?.map((image) => image.url),
               brand: { "@type": "Brand", name: site.name },
             })),
           }
@@ -41,7 +42,7 @@ function buildProductsJsonLd({ categories }: Content) {
             description: category.tagline,
             url: `${siteUrl}/${category.href}`,
             /** Dropped from the JSON when absent, which is the wanted shape. */
-            image: category.image?.url,
+            image: category.images?.map((image) => image.url),
             brand: { "@type": "Brand", name: site.name },
           },
     })),
