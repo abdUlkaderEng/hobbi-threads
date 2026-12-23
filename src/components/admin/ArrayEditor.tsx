@@ -93,12 +93,15 @@ export function ArrayEditor<T extends { id: string }>({
       return next;
     });
 
-    onStructureChange();
+    onStructureChange("تغيير ترتيب العناصر");
   }
 
   function remove(id: string) {
+    const index = items.findIndex((item) => item.id === id);
+    if (index === -1) return;
+
     setItems((current) => current.filter((item) => item.id !== id));
-    onStructureChange();
+    onStructureChange(`حذف «${clip(describeItem(items[index], index))}»`);
   }
 
   /** A new row opens at once: it was added in order to be filled in. */
@@ -106,7 +109,8 @@ export function ArrayEditor<T extends { id: string }>({
     const item = createItem();
     setItems((current) => [...current, item]);
     setOpenIds((current) => new Set(current).add(item.id));
-    onStructureChange();
+    /** The add button's label is already the action, worded: "إضافة قسم". */
+    onStructureChange(addLabel);
   }
 
   return (
@@ -152,6 +156,11 @@ export function ArrayEditor<T extends { id: string }>({
       </button>
     </div>
   );
+}
+
+/** Keeps a row's name short enough for a one-line summary entry. */
+function clip(text: string): string {
+  return text.length > 24 ? `${text.slice(0, 24)}…` : text;
 }
 
 const rowTone = {

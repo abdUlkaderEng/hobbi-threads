@@ -100,7 +100,7 @@ export function ImagesField({
 
       /** Alt starts empty: it names the subject, which only the editor knows. */
       setImages((current) => [...current, { url, alt: "" }]);
-      onStructureChange();
+      onStructureChange("إضافة صورة");
     } catch (cause) {
       setError(
         cause instanceof ImageUploadError ? cause.message : "تعذّر رفع الصورة.",
@@ -115,7 +115,7 @@ export function ImagesField({
   function remove(url: string) {
     setImages((current) => current.filter((image) => image.url !== url));
     setError(undefined);
-    onStructureChange();
+    onStructureChange("إزالة صورة");
   }
 
   return (
