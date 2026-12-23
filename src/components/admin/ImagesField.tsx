@@ -7,6 +7,7 @@ import { MAX_ITEM_IMAGES, type ContentImage } from "@/content/schema";
 import { ImageUploadError, uploadImage } from "@/lib/upload-image";
 import { useStructureChange } from "./EditorForm";
 import { FieldError, TextField, useFieldIssues } from "./fields";
+import { dangerIconButtonClass } from "./styles";
 
 /**
  * Picks, uploads and holds the photos of one record — up to `max` of them.
@@ -32,9 +33,6 @@ const ACCEPT = "image/*";
 
 /** The box a photo is cropped into, matching the card it appears on. */
 const PREVIEW = 64;
-
-const removeButtonClass =
-  "grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted transition-colors duration-200 hover:border-cta/50 hover:text-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60";
 
 export function ImagesField({
   name,
@@ -134,8 +132,10 @@ export function ImagesField({
 
       <FieldError issues={issues} />
 
+      {/* A divided list rather than boxes-in-boxes: at this depth every extra
+          frame costs field width on a phone and says nothing new. */}
       {(images.length > 0 || uploading) && (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-border/50">
           {/* Upload URLs carry a random suffix, so a photo's URL is its identity:
               keying on it keeps typed alt text with its photo when another is
               removed above it. */}
@@ -196,13 +196,13 @@ function StoredImageRow({
   onRemove: () => void;
 }) {
   return (
-    <li className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/50 p-3">
+    <li className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
       <Image
         src={image.url}
         alt=""
         width={PREVIEW}
         height={PREVIEW}
-        className="h-16 w-16 shrink-0 rounded-xl border border-border object-cover"
+        className="h-16 w-16 shrink-0 rounded-lg object-cover"
       />
 
       <input type="hidden" name={`${name}.url`} value={image.url} readOnly />
@@ -220,7 +220,7 @@ function StoredImageRow({
         type="button"
         onClick={onRemove}
         aria-label="إزالة الصورة"
-        className={removeButtonClass}
+        className={dangerIconButtonClass}
       >
         <CloseIcon className="h-4 w-4" />
       </button>
@@ -231,7 +231,7 @@ function StoredImageRow({
 /** A photo on its way up: the local file as preview, until the URL replaces it. */
 function PendingImageRow({ previewUrl }: { previewUrl: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl border border-dashed border-border/70 bg-card/30 p-3">
+    <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
       {/* An object URL is already the local bytes — next/image could only
           stand in the way, so it is told not to. */}
       <Image

@@ -50,6 +50,7 @@ export function CategoriesEditor({
           describeItem={(category, index) =>
             category.title || `قسم ${index + 1}`
           }
+          labelField="title"
           renderItem={(category, path) => (
             <>
               <HiddenField name={`${path}.id`} value={category.id} />
@@ -86,8 +87,10 @@ export function CategoriesEditor({
                 canUpload={canUploadImages}
               />
 
-              <div className="rounded-2xl bg-surface/60 p-4">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+              {/* A heading and a divider, not another box: the nesting is
+                  already told by the indent, and screens are narrow. */}
+              <div className="flex flex-col gap-3 border-t border-border/50 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
                   الأنواع المتوفرة
                 </p>
 
@@ -105,6 +108,8 @@ export function CategoriesEditor({
                   describeItem={(child, index) =>
                     child.title || `نوع ${index + 1}`
                   }
+                  labelField="title"
+                  tone="nested"
                   renderItem={(child, childPath) => (
                     <>
                       <HiddenField

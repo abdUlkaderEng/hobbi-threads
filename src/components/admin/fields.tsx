@@ -163,7 +163,13 @@ export function HiddenField({
   return <input type="hidden" name={name} value={value} readOnly />;
 }
 
-/** Groups related fields under a heading, so a long form stays readable. */
+/**
+ * Groups related fields under a heading, so a long form stays readable.
+ *
+ * A heading over the fields rather than a box around them: the panel already
+ * draws the one frame the page needs, and every border inside it is width
+ * taken from the fields on a phone.
+ */
 export function FieldSet({
   legend,
   description,
@@ -174,13 +180,13 @@ export function FieldSet({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-3xl border border-border bg-surface/40 p-5 sm:p-6">
-      <legend className="px-2 font-display text-base font-bold tracking-tight">
+    <fieldset className="flex flex-col gap-4">
+      <legend className="font-display text-base font-bold tracking-tight">
         {legend}
       </legend>
 
       {description && (
-        <p className="-mt-2 text-xs leading-5 text-muted">{description}</p>
+        <p className="-mt-1 text-xs leading-5 text-muted">{description}</p>
       )}
 
       {children}

@@ -41,6 +41,7 @@ export function NavigationEditor({
           emptyLabel="لا توجد روابط."
           createItem={() => ({ id: createId("link"), label: "", href: "" })}
           describeItem={(link, index) => link.label || `رابط ${index + 1}`}
+          labelField="label"
           renderItem={(link, path) => (
             <>
               <HiddenField name={`${path}.id`} value={link.id} />
